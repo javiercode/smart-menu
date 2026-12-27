@@ -18,8 +18,11 @@ import { getLocalDateString } from '../core/utils/dateUtils';
 export interface IAuthService {
   signIn(email: string, password: string): Promise<UserProfile>;
   signUp(email: string, password: string, restaurantName: string, inviteCode: string): Promise<UserProfile>;
+  /** Creates the restaurant of a signed-in account that has none. */
+  completeRegistration(restaurantName: string, inviteCode: string): Promise<UserProfile>;
   signOut(): Promise<void>;
-  onAuthStateChanged(callback: (user: UserProfile | null) => void): () => void;
+  /** `error` is set when there is a session but its profile could not be read. */
+  onAuthStateChanged(callback: (user: UserProfile | null, error?: string) => void): () => void;
 }
 
 export const generateSlug = (name: string): string => {
@@ -91,15 +94,13 @@ class FirebaseAuthService implements IAuthService {
     };
   }
 
-  async signUp(email: string, password: string, restaurantName: string, inviteCode: string): Promise<UserProfile> {
-    if (!fbAuth || !fbDb) throw new Error('Firebase no está inicializado.');
-    
+  /** Checks the invitation code and returns its document, to mark it as used at the end. */
+  private async verifyInviteCode(inviteCode: string) {
+    if (!fbDb) throw new Error('Firebase no está inicializado.');
     const codeRef = inviteCode.trim();
     if (!codeRef) {
       throw new Error('Se requiere un código de invitación para registrarse.');
     }
-
-    // 1. Verify Invitation Code in Firestore
     const codeDocRef = doc(fbDb, 'authorization_codes', codeRef);
     const codeSnap = await getDoc(codeDocRef);
     if (!codeSnap.exists()) {
@@ -113,51 +114,72 @@ class FirebaseAuthService implements IAuthService {
     if (codeData.expirationDate && codeData.expirationDate < todayStr) {
       throw new Error('Este código de invitación ha expirado.');
     }
+    return codeDocRef;
+  }
 
-    // 2. Generate a Unique Slug
+  private async generateUniqueSlug(restaurantName: string): Promise<string> {
     const baseSlug = generateSlug(restaurantName);
+    if (!baseSlug) {
+      throw new Error('El nombre del restaurante debe contener letras o números.');
+    }
     let uniqueSlug = baseSlug;
     let counter = 1;
-    while (true) {
-      const existing = await MenuService.getRestaurantBySlug(uniqueSlug);
-      if (!existing) {
-        break;
-      }
+    while (await MenuService.getRestaurantBySlug(uniqueSlug)) {
       uniqueSlug = `${baseSlug}-${counter}`;
       counter++;
     }
-    
-    // 3. Create user credentials
-    const userCredential = await createUserWithEmailAndPassword(fbAuth, email, password);
-    const user = userCredential.user;
-    
-    // 4. Create restaurant B2B tenant
-    const restaurantId = `rest_${user.uid}`;
-    const restaurantDocRef = doc(fbDb, 'restaurants', restaurantId);
+    return uniqueSlug;
+  }
+
+  private async createRestaurant(user: FirebaseUser, name: string, slug: string): Promise<void> {
+    if (!fbDb) throw new Error('Firebase no está inicializado.');
     const restaurantData: Restaurant = {
-      id: restaurantId,
-      slug: uniqueSlug,
-      name: restaurantName,
-      email: email,
+      id: `rest_${user.uid}`,
+      slug,
+      name,
+      email: user.email || '',
       primaryColor: '#1976d2', // Default MUI blue
       secondaryColor: '#dc004e' // Default MUI pink
     };
-    await setDoc(restaurantDocRef, restaurantData);
-    
-    // 5. Create user profile
-    const profileDocRef = doc(fbDb, 'users', user.uid);
+    await setDoc(doc(fbDb, 'restaurants', restaurantData.id), restaurantData);
+  }
+
+  private async createProfile(user: FirebaseUser): Promise<UserProfile> {
+    if (!fbDb) throw new Error('Firebase no está inicializado.');
     const profileData: UserProfile = {
       uid: user.uid,
-      email: user.email || email,
-      restaurantId: restaurantId,
+      email: user.email || '',
+      restaurantId: `rest_${user.uid}`,
       role: 'admin'
     };
-    await setDoc(profileDocRef, profileData);
-
-    // 6. Mark invitation code as used
-    await setDoc(codeDocRef, { used: true }, { merge: true });
-    
+    await setDoc(doc(fbDb, 'users', user.uid), profileData);
     return profileData;
+  }
+
+  async signUp(email: string, password: string, restaurantName: string, inviteCode: string): Promise<UserProfile> {
+    if (!fbAuth || !fbDb) throw new Error('Firebase no está inicializado.');
+
+    const codeDocRef = await this.verifyInviteCode(inviteCode);
+    const slug = await this.generateUniqueSlug(restaurantName);
+    const { user } = await createUserWithEmailAndPassword(fbAuth, email, password);
+    await this.createRestaurant(user, restaurantName, slug);
+    const profile = await this.createProfile(user);
+    await setDoc(codeDocRef, { used: true }, { merge: true });
+    return profile;
+  }
+
+  async completeRegistration(restaurantName: string, inviteCode: string): Promise<UserProfile> {
+    const user = fbAuth?.currentUser;
+    if (!user) throw new Error('Tu sesión ha expirado. Inicia sesión nuevamente.');
+
+    const codeDocRef = await this.verifyInviteCode(inviteCode);
+    // An interrupted sign-up may have created the restaurant already: link it, never overwrite it
+    if (!(await MenuService.getRestaurant(`rest_${user.uid}`))) {
+      await this.createRestaurant(user, restaurantName, await this.generateUniqueSlug(restaurantName));
+    }
+    const profile = await this.createProfile(user);
+    await setDoc(codeDocRef, { used: true }, { merge: true });
+    return profile;
   }
 
   async signOut(): Promise<void> {
@@ -165,7 +187,7 @@ class FirebaseAuthService implements IAuthService {
     await fbSignOut(fbAuth);
   }
 
-  onAuthStateChanged(callback: (user: UserProfile | null) => void): () => void {
+  onAuthStateChanged(callback: (user: UserProfile | null, error?: string) => void): () => void {
     if (!fbAuth || !fbDb) {
       callback(null);
       return () => {};
@@ -186,11 +208,8 @@ class FirebaseAuthService implements IAuthService {
           }
         } catch (error) {
           console.error('Error fetching user profile during auth state change:', error);
-          callback({
-            uid: user.uid,
-            email: user.email || '',
-            role: 'admin'
-          });
+          // Not the same as having no profile: it must not lead to registering a new restaurant
+          callback(null, 'No se pudo cargar tu perfil. Revisa tu conexión e inicia sesión nuevamente.');
         }
       } else {
         callback(null);

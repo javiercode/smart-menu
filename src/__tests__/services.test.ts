@@ -103,6 +103,10 @@ class MockAuthService implements IAuthService {
     return newProfile;
   }
 
+  async completeRegistration(): Promise<UserProfile> {
+    throw new Error('Covered in registration.test.tsx');
+  }
+
   async signOut(): Promise<void> {
     localStorage.removeItem(this.sessionKey);
   }

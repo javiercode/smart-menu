@@ -46,9 +46,11 @@ import {
   Visibility,
   VisibilityOff
 } from '@mui/icons-material';
+import { getPublicMenuUrl } from '../core/routing/routes';
 import { useAdminViewModel } from '../features/admin/hooks/useAdminViewModel';
 import { DAYS_ORDER } from '../features/menu/hooks/useMenuViewModel';
 import { BrandManager } from '../components/BrandManager';
+import { CompleteRegistrationDialog } from '../features/admin/components/CompleteRegistrationDialog';
 import { Footer } from '../components/Footer';
 import type { MenuItem, DayOfWeek } from '../core/types';
 import { isFirebaseConfigured } from '../core/firebase/config';
@@ -93,6 +95,7 @@ export const AdminPage: React.FC = () => {
   const {
     user,
     restaurant,
+    needsRestaurant,
     loadingSession,
     loadingAction,
     loadingMenu,
@@ -102,6 +105,7 @@ export const AdminPage: React.FC = () => {
     setSelectedDay,
     login,
     register,
+    completeRegistration,
     logout,
     saveCurrentMenu,
     saveRestaurantSettings,
@@ -324,17 +328,7 @@ export const AdminPage: React.FC = () => {
   };
 
   // URL link to the client menu (uses custom slug dynamically)
-  const menuPublicLink = useMemo(() => {
-    if (!restaurant) return '';
-    const path = window.location.pathname;
-    const hostname = window.location.hostname;
-    let base = '';
-    if (hostname.endsWith('.github.io')) {
-      const repoName = path.split('/')[1];
-      base = repoName ? `/${repoName}` : '';
-    }
-    return `${window.location.origin}${base}/?r=${restaurant.slug}`;
-  }, [restaurant]);
+  const menuPublicLink = restaurant ? getPublicMenuUrl(restaurant.slug) : '';
 
   // QR Code generator URL
   const qrCodeUrl = useMemo(() => {
@@ -468,7 +462,20 @@ export const AdminPage: React.FC = () => {
     );
   }
 
-  // 2. AUTHENTICATED: Main Admin Dashboard
+  // 2. AUTHENTICATED WITHOUT RESTAURANT: complete the registration before showing the panel
+  if (needsRestaurant) {
+    return (
+      <CompleteRegistrationDialog
+        email={user.email}
+        loading={loadingAction}
+        error={error}
+        onSubmit={completeRegistration}
+        onLogout={logout}
+      />
+    );
+  }
+
+  // 3. AUTHENTICATED: Main Admin Dashboard
   return (
     <Box sx={{ bgcolor: '#f4f6f8', minHeight: '100vh', pb: 10 }}>
       {/* Top Profile Banner */}

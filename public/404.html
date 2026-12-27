@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SmartMenu Pro</title>
+    <!-- GitHub Pages serves this file for deep routes: it encodes the path as /?/path and index.html restores it -->
+    <script>
+      (function (l) {
+        // 1 = keep the repository name (/smart-menu). Use 0 with a custom domain
+        var pathSegmentsToKeep = 1;
+        var parts = l.pathname.split('/');
+        l.replace(
+          l.origin + parts.slice(0, 1 + pathSegmentsToKeep).join('/') + '/?/' +
+          parts.slice(1 + pathSegmentsToKeep).join('/').replace(/&/g, '~and~') +
+          (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') + l.hash
+        );
+      })(window.location);
+    </script>
+  </head>
+  <body></body>
+</html>

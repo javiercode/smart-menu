@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, type ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { MENU_TEMPLATES, createMenuTheme, getMenuTemplate } from '../features/menu/templates/menuTemplates';
 import { MenuHeader } from '../features/menu/components/MenuHeader';
 import { MenuList } from '../features/menu/components/MenuList';
 import { BrandManager } from '../components/BrandManager';
 import { MenuPreview } from '../components/BrandManager/MenuPreview';
 import { TemplateSelector } from '../components/BrandManager/TemplateSelector';
-import { LandingPage } from '../pages/LandingPage';
+import { MenuPage } from '../pages/MenuPage';
 import { useAdminViewModel } from '../features/admin/hooks/useAdminViewModel';
 import type { MenuItem, Restaurant, UserProfile } from '../core/types';
 
@@ -156,13 +156,17 @@ describe('useAdminViewModel.saveRestaurantSettings', () => {
   });
 });
 
-describe('LandingPage template', () => {
+describe('MenuPage template', () => {
   it.each([
     ['nocturna', 'nocturna', 2],
     [undefined, 'clasica', 0],
   ] as const)('template %s renders as %s', async (template, expected, sections) => {
     mocks.getRestaurantBySlug.mockResolvedValue({ ...restaurant, template });
-    await render(<MemoryRouter><LandingPage /></MemoryRouter>);
+    await render(
+      <MemoryRouter initialEntries={['/menu/demo']}>
+        <Routes><Route path="/menu/:slug" element={<MenuPage />} /></Routes>
+      </MemoryRouter>
+    );
     expect(document.querySelector(`.menu-template--${expected}`)).not.toBeNull();
     expect(sectionTitles()).toHaveLength(sections);
   });

@@ -21,9 +21,11 @@ import './Footer.css';
 
 export interface FooterProps {
   restaurantName?: string;
+  /** Shows a link to the demo menu when provided */
+  demoPath?: string;
 }
 
-export const Footer: React.FC<FooterProps> = ({ restaurantName }) => {
+export const Footer: React.FC<FooterProps> = ({ restaurantName, demoPath }) => {
   const {
     isLeadOpen,
     isPrivacyOpen,
@@ -121,7 +123,11 @@ export const Footer: React.FC<FooterProps> = ({ restaurantName }) => {
           </Typography>
           
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', justifyContent: 'center' }}>
-
+            {demoPath && (
+              <Button component={Link} to={demoPath} size="small" color="inherit" sx={{ textTransform: 'none' }}>
+                Ver menú demo
+              </Button>
+            )}
             <Button 
               variant="contained" 
               color="primary" 

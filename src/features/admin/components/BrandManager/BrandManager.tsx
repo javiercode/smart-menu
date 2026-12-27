@@ -13,6 +13,7 @@ import {
 import { Palette, Save } from '@mui/icons-material';
 import { useBrandManager } from './useBrandManager';
 import type { UseBrandManagerProps } from './useBrandManager';
+import { getPublicMenuUrl } from '../../../../core/routing/routes';
 import './BrandManager.css';
 
 export interface BrandManagerProps extends UseBrandManagerProps {}
@@ -59,7 +60,7 @@ export const BrandManager: React.FC<BrandManagerProps> = (props) => {
               fullWidth
               value={brandSlug}
               onChange={(e) => handleSlugChange(e.target.value)}
-              helperText={`Tu menú se publicará en: ${window.location.origin}/?r=${brandSlug}`}
+              helperText={`Tu menú se publicará en: ${getPublicMenuUrl(brandSlug)}`}
             />
             
             <Box>

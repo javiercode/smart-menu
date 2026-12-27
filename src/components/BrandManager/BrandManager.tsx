@@ -16,6 +16,7 @@ import { useBrandManager } from './useBrandManager';
 import type { UseBrandManagerProps } from './useBrandManager';
 import { TemplateSelector } from './TemplateSelector';
 import { MenuPreview } from './MenuPreview';
+import { getPublicMenuUrl } from '../../core/routing/routes';
 import './BrandManager.css';
 
 export interface BrandManagerProps extends UseBrandManagerProps {}
@@ -88,7 +89,7 @@ export const BrandManager: React.FC<BrandManagerProps> = (props) => {
               fullWidth
               value={brandSlug}
               onChange={(e) => handleSlugChange(e.target.value)}
-              helperText={`Tus clientes entrarán mediante: ${window.location.origin}/?r=${brandSlug}`}
+              helperText={`Tus clientes entrarán mediante: ${getPublicMenuUrl(brandSlug)}`}
             />
 
             {/* B2B Logo Upload Section */}

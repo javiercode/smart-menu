@@ -22,15 +22,22 @@ Puedes visualizar la versión de producción desplegada y totalmente interactiva
 ### 🔑 Panel del Administrador (B2B Control Panel)
 * **Onboarding Demo en Un Solo Clic:** Un botón inteligente en la autenticación que pre-llena los datos de registro demo y asocia el primer código de invitación. En un solo clic, registra la cuenta en tu Firebase real o, si ya existía, cambia visualmente e inicia sesión automáticamente.
 * **Registro Protegido mediante Invitaciones:** Flujo seguro SaaS controlado por base de datos en la colección `authorization_codes` de Firestore. Solo permite registrarse si el usuario posee un código de acceso válido, vigente y no canjeado anteriormente.
+* **Registro Pendiente:** Si una cuenta inicia sesión sin restaurante vinculado, un modal pide el nombre y el código de invitación antes de mostrar el panel.
 * **Gestión por Ciclo de Días:** Los dueños de restaurantes configuran sus menús cíclicos de Lunes a Domingo de manera fija en vez de programar calendarios complejos, ahorrando tiempo de gestión.
 * **Carga de Fotos Optimizada:** Las imágenes locales (hasta 10 MB) se comprimen en el navegador y se suben a Supabase Storage; Firestore solo guarda la URL. Las imágenes Base64 antiguas siguen funcionando y se migran al volver a guardar. Si la subida de una imagen nueva falla, se muestra el error y no se guarda nada en Firestore.
 * **Plantillas del Menú:** Cuatro diseños (Clásica, Nocturna, Café y Trattoria) combinables con cualquier paleta de colores, con vista previa en vivo desde la pestaña de personalización.
 * **Generador de Código QR Automático:** Genera instantáneamente códigos QR dinámicos y escaneables vinculados a la URL y slug específicos de tu marca.
 * **Soporte y Conversión de WhatsApp:** Botones de ayuda pre-configurados para que comensales o dueños interesados inicien conversaciones comerciales por WhatsApp con el administrador de SmartMenu Pro de forma directa y fluida.
 
+### 🧭 Rutas
+* **`/`**: landing page del producto.
+* **`/menu/:slug`**: menú público de cada restaurante (demo: `/menu/restaurante-test`). Los enlaces y QR antiguos `/?r=slug` redirigen aquí.
+* **`/admin`**: panel de administración.
+* La ruta base de producción (`/smart-menu/`) se define en `vite.config.ts`; cámbiala si renombras el repositorio o usas un dominio propio (en ese caso, ajusta también `pathSegmentsToKeep` en `public/404.html`).
+
 ### ⚙️ CI/CD y Despliegue Estático
 * **GitHub Actions Workflow (`.github/workflows/deploy.yml`):** Canalización de compilación automática gatillada en cada push a la rama principal, ejecutando de forma limpia las pruebas de Vitest e inyectando claves de Firebase desde secrets para desplegar en la rama `gh-pages`.
-* **Solución 404 Estática para SPAs:** Implementa el mecanismo de redirecciones de rutas profundas de cliente (`/admin`) mediante scripts de enrutamiento sincronizados en `public/404.html` y `<head>` de `index.html`, evitando el clásico error 404 de GitHub Pages al recargar o entrar directo a rutas profundas.
+* **Solución 404 Estática para SPAs:** Implementa el mecanismo de redirecciones de rutas profundas de cliente (`/admin`, `/menu/:slug`) mediante scripts de enrutamiento sincronizados en `public/404.html` y `<head>` de `index.html`, evitando el clásico error 404 de GitHub Pages al recargar o entrar directo a rutas profundas.
 
 ---
 
