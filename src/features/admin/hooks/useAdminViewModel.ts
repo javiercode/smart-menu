@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { AuthService } from '../../../services/AuthService';
 import { MenuService } from '../../../services/MenuService';
 import { getCurrentDayOfWeek } from '../../menu/hooks/useMenuViewModel';
-import type { UserProfile, Restaurant, DailyMenu, MenuItem, DayOfWeek } from '../../../core/types';
+import type { UserProfile, Restaurant, DailyMenu, MenuItem, DayOfWeek, MenuTemplateId } from '../../../core/types';
 
 export const useAdminViewModel = () => {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -144,7 +144,8 @@ export const useAdminViewModel = () => {
     secondaryColor: string, 
     showVoiceAssistant: boolean,
     slug: string,
-    logoUrl: string
+    logoUrl: string,
+    template?: MenuTemplateId
   ) => {
     if (!user || !user.restaurantId || !restaurant) {
       throw new Error('No hay sesión de restaurante activa.');
@@ -159,7 +160,8 @@ export const useAdminViewModel = () => {
         secondaryColor,
         showVoiceAssistant,
         slug,
-        logoUrl
+        logoUrl,
+        template: template ?? restaurant.template
       };
       await MenuService.saveRestaurant(updatedRestaurant);
       setRestaurant(updatedRestaurant);

@@ -53,6 +53,7 @@ import { Footer } from '../components/Footer';
 import type { MenuItem, DayOfWeek } from '../core/types';
 import { isFirebaseConfigured } from '../core/firebase/config';
 import { getLocalDateString } from '../core/utils/dateUtils';
+import { ImageStorageService } from '../services/ImageStorageService';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -211,19 +212,13 @@ export const AdminPage: React.FC = () => {
     setIsDishOpen(true);
   };
 
-  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 800000) {
-        alert('La imagen es demasiado grande. Por favor elija una de menos de 800KB para optimizar el almacenamiento.');
-        return;
-      }
-      
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setDishImageUrl(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    try {
+      setDishImageUrl(await ImageStorageService.prepareImage(file));
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'No se pudo procesar la imagen.');
     }
   };
 

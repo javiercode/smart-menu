@@ -22,6 +22,7 @@ import {
 } from '@mui/icons-material';
 import { useMenu } from './useMenu';
 import { MenuList } from '../MenuList';
+import { getMenuTemplate } from '../../templates/menuTemplates';
 import type { DayOfWeek } from '../../../../core/types';
 import { getLocalDateString } from '../../../../core/utils/dateUtils';
 import './MenuContainer.css';
@@ -150,7 +151,11 @@ export const MenuContainer: React.FC<MenuContainerProps> = ({ restaurantSlug }) 
 
       {/* Menu Dishes List */}
       {filteredItems.length > 0 ? (
-        <MenuList items={filteredItems} categoryTranslations={categoryTranslations} />
+        <MenuList
+          items={filteredItems}
+          categoryTranslations={categoryTranslations}
+          grouped={getMenuTemplate(restaurant?.template).grouped}
+        />
       ) : (
         /* Empty State */
         <Paper elevation={0} className="empty-menu-paper">
@@ -167,50 +172,7 @@ export const MenuContainer: React.FC<MenuContainerProps> = ({ restaurantSlug }) 
         </Paper>
       )}
 
-      {/* Voice Assistant Spotlight Widget */}
-      {restaurant?.showVoiceAssistant !== false && (
-        <Paper elevation={3} className="voice-widget-card"  style={{backgroundColor:'#1e1e24', color:'white'}}>
-          {/* Subtle decorative voice waves */}
-          <Box sx={{ position: 'absolute', right: -20, bottom: -20, opacity: 0.05, fontSize: '150px', pointerEvents: 'none' }}>
-            <Mic />
-          </Box>
-
-          <Grid container spacing={3} sx={{ alignItems: 'center' }}>
-            <Grid size={{ xs: 12, md: 8 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-                <Mic color="secondary" sx={{ fontSize: 28 }} />
-                <Typography variant="h6" sx={{ fontWeight: 'bold', color: 'secondary.main' }}>
-                  SmartMenu Voice Assistant
-                </Typography>
-              </Box>
-              <Typography variant="h5" sx={{ fontWeight: 700, mb: 1.5, letterSpacing: '-0.3px' }}>
-                ¿Prefieres preguntar por voz?
-              </Typography>
-              <Typography variant="body1" sx={{ opacity: 0.85, mb: 2, lineHeight: 1.6 }}>
-                Este menú está integrado con asistentes de voz (Alexa y Google Assistant). Activa nuestro skill y pregunta en tiempo real desde tu casa o mesa:
-              </Typography>
-              <Paper sx={{ p: 1.5, bgcolor: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', color: 'gray', borderRadius: 3, display: 'inline-block' }}>
-                <Typography variant="body2" component="code" sx={{ fontWeight: 600 }}>
-                  "Alexa, pregunta a SmartMenu qué hay de almuerzo el {dayTranslations[resolvedDay]} en {restaurant?.name || 'El Sabor'}"
-                </Typography>
-              </Paper>
-            </Grid>
-            
-            <Grid size={{ xs: 12, md: 4 }} sx={{ textAlign: { xs: 'left', md: 'center' } }}>
-              <Divider sx={{ display: { xs: 'block', md: 'none' }, my: 2, bgcolor: 'rgba(255,255,255,0.1)' }} />
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: { xs: 'flex-start', md: 'center' }, gap: 1 }}>
-                <QrCodeScanner sx={{ fontSize: 40, color: 'white', opacity: 0.9 }} />
-                <Typography variant="subtitle2" sx={{ fontWeight: 'bold' }}>
-                  Escanear Código QR
-                </Typography>
-                <Typography variant="caption" sx={{ opacity: 0.7, maxWidth: 180, textAlign: { xs: 'left', md: 'center' } }}>
-                  Escanea el código QR de tu mesa para ver este menú en tu celular al instante.
-                </Typography>
-              </Box>
-            </Grid>
-          </Grid>
-        </Paper>
-      )}
+     
     </Container>
   );
 };

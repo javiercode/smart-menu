@@ -8,7 +8,6 @@ import {
   Box, 
   FormControlLabel, 
   Checkbox, 
-  Chip, 
   Button, 
   CircularProgress,
   Avatar,
@@ -17,6 +16,8 @@ import {
 import { Palette, Save, CloudUpload, RestaurantMenu } from '@mui/icons-material';
 import { useBrandManager } from './useBrandManager';
 import type { UseBrandManagerProps } from './useBrandManager';
+import { TemplateSelector } from './TemplateSelector';
+import { MenuPreview } from './MenuPreview';
 import './BrandManager.css';
 
 export interface BrandManagerProps extends UseBrandManagerProps {}
@@ -44,12 +45,14 @@ export const BrandManager: React.FC<BrandManagerProps> = (props) => {
     brandPrimary,
     brandSecondary,
     brandLogo,
+    brandTemplate,
     showVoice,
     loading,
     setBrandName,
     setBrandPrimary,
     setBrandSecondary,
     setBrandLogo,
+    setBrandTemplate,
     setShowVoice,
     handleSlugChange,
     handleLogoFileChange,
@@ -131,6 +134,8 @@ export const BrandManager: React.FC<BrandManagerProps> = (props) => {
               />
             </Box>
             
+            <TemplateSelector value={brandTemplate} onChange={setBrandTemplate} />
+
             {/* User Friendly Pre-defined Color Palettes */}
             <Box>
               <Typography variant="subtitle2" sx={{ fontWeight: 'bold', mb: 1.5 }}>
@@ -200,18 +205,7 @@ export const BrandManager: React.FC<BrandManagerProps> = (props) => {
               </Box>
             </Box>
 
-            <Box sx={{ mt: 1 }}>
-              <FormControlLabel
-                control={
-                  <Checkbox 
-                    checked={showVoice} 
-                    onChange={(e) => setShowVoice(e.target.checked)} 
-                    color="primary"
-                  />
-                }
-                label="Activar sección 'SmartMenu Voice Assistant' en menú público"
-              />
-            </Box>
+            
           </Stack>
         </Grid>
 
@@ -221,38 +215,13 @@ export const BrandManager: React.FC<BrandManagerProps> = (props) => {
             <Typography variant="subtitle2" color="text.secondary" sx={{ fontWeight: 'bold', mb: 2 }}>
               Vista previa de tu Menú Digital
             </Typography>
-            <Paper 
-              elevation={3} 
-              sx={{ 
-                p: 3, 
-                color: 'white', 
-                bgcolor: brandPrimary || '#1976d2', 
-                borderRadius: 4,
-                mb: 3,
-                textAlign: 'center',
-                transition: 'background-color 0.3s ease',
-                position: 'relative'
-              }}
-            >
-              {brandLogo ? (
-                <Avatar src={brandLogo} sx={{ width: 64, height: 64, mx: 'auto', mb: 1.5, border: '3px solid white', boxShadow: '0 3px 6px rgba(0,0,0,0.15)' }} />
-              ) : (
-                <Avatar sx={{ width: 64, height: 64, mx: 'auto', mb: 1.5, bgcolor: 'white', color: brandPrimary || '#1976d2', border: '3px solid white' }}>
-                  <RestaurantMenu sx={{ fontSize: 32 }} />
-                </Avatar>
-              )}
-              <Typography variant="h5" sx={{ fontWeight: '800' }}>
-                {brandName || 'Tu Restaurante'}
-              </Typography>
-              <Typography variant="caption" sx={{ opacity: 0.85, fontWeight: 300 }}>
-                Menú Digital en Tiempo Real
-              </Typography>
-            </Paper>
-            
-            <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
-              <Chip label="Platos Fuertes" size="small" sx={{ bgcolor: brandPrimary || '#1976d2', color: 'white', fontWeight: 'bold', transition: 'background-color 0.3s ease' }} />
-              <Chip label="Entradas" size="small" variant="outlined" sx={{ color: brandSecondary || '#dc004e', borderColor: brandSecondary || '#dc004e', transition: 'color 0.3s ease, border-color 0.3s ease' }} />
-            </Box>
+            <MenuPreview
+              name={brandName}
+              logoUrl={brandLogo}
+              primaryColor={brandPrimary}
+              secondaryColor={brandSecondary}
+              template={brandTemplate}
+            />
           </Paper>
         </Grid>
       </Grid>

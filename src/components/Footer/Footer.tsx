@@ -202,7 +202,7 @@ export const Footer: React.FC<FooterProps> = ({ restaurantName }) => {
             2. Información Recopilada
           </Typography>
           <Typography variant="body2" color="text.secondary" component="p" sx={{ mb: 2 }}>
-            **Para Administradores y Restaurantes (B2B):** Recopilamos el correo electrónico, contraseña cifrada, nombre comercial del restaurante, logotipo (como Base64) y enlaces personalizados de acceso (slug) de forma estrictamente consentida durante el registro.
+            **Para Administradores y Restaurantes (B2B):** Recopilamos el correo electrónico, contraseña cifrada, nombre comercial del restaurante, logotipo (almacenado en Supabase Storage) y enlaces personalizados de acceso (slug) de forma estrictamente consentida durante el registro.
             <br /><br />
             **Para Clientes y Comensales (B2C):** **SmartMenu Pro no recopila, no registra, ni guarda ningún dato de carácter personal de tus clientes**. La navegación en el menú digital es completamente anónima y no utiliza cookies de rastreo de consumidores, protegiendo al 100% la privacidad e intimidad de los comensales bolivianos de conformidad con la Constitución Política del Estado Plurinacional de Bolivia.
           </Typography>

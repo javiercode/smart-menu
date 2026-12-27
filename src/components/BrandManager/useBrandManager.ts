@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { generateSlug } from '../../services/AuthService';
 import { MenuService } from '../../services/MenuService';
-import type { Restaurant } from '../../core/types';
+import { ImageStorageService } from '../../services/ImageStorageService';
+import { getMenuTemplate } from '../../features/menu/templates/menuTemplates';
+import type { MenuTemplateId, Restaurant } from '../../core/types';
 
 export interface UseBrandManagerProps {
   restaurant: Restaurant | null;
@@ -11,7 +13,8 @@ export interface UseBrandManagerProps {
     secondaryColor: string,
     showVoiceAssistant: boolean,
     slug: string,
-    logoUrl: string
+    logoUrl: string,
+    template?: MenuTemplateId
   ) => Promise<void>;
 }
 
@@ -21,6 +24,7 @@ export const useBrandManager = ({ restaurant, saveRestaurantSettings }: UseBrand
   const [brandPrimary, setBrandPrimary] = useState<string>('');
   const [brandSecondary, setBrandSecondary] = useState<string>('');
   const [brandLogo, setBrandLogo] = useState<string>('');
+  const [brandTemplate, setBrandTemplate] = useState<MenuTemplateId>('clasica');
   const [showVoice, setShowVoice] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -32,6 +36,7 @@ export const useBrandManager = ({ restaurant, saveRestaurantSettings }: UseBrand
       setBrandPrimary(restaurant.primaryColor || '#1976d2');
       setBrandSecondary(restaurant.secondaryColor || '#dc004e');
       setBrandLogo(restaurant.logoUrl || '');
+      setBrandTemplate(getMenuTemplate(restaurant.template).id);
       setShowVoice(restaurant.showVoiceAssistant !== false);
     }
   }, [restaurant]);
@@ -40,19 +45,13 @@ export const useBrandManager = ({ restaurant, saveRestaurantSettings }: UseBrand
     setBrandSlug(generateSlug(value));
   };
 
-  const handleLogoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleLogoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 800000) {
-        alert('El logo es demasiado grande. Por favor elija un archivo de menos de 800KB.');
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setBrandLogo(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    try {
+      setBrandLogo(await ImageStorageService.prepareImage(file));
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'No se pudo procesar la imagen.');
     }
   };
 
@@ -76,10 +75,10 @@ export const useBrandManager = ({ restaurant, saveRestaurantSettings }: UseBrand
         }
       }
 
-      await saveRestaurantSettings(brandName, brandPrimary, brandSecondary, showVoice, cleanSlug, brandLogo);
+      await saveRestaurantSettings(brandName, brandPrimary, brandSecondary, showVoice, cleanSlug, brandLogo, brandTemplate);
       alert('¡Configuración de marca guardada con éxito!');
     } catch (err) {
-      alert('Error guardando la configuración de marca.');
+      alert('Error guardando la configuración de marca. ' + (err instanceof Error ? err.message : ''));
     } finally {
       setLoading(false);
     }
@@ -91,12 +90,14 @@ export const useBrandManager = ({ restaurant, saveRestaurantSettings }: UseBrand
     brandPrimary,
     brandSecondary,
     brandLogo,
+    brandTemplate,
     showVoice,
     loading,
     setBrandName,
     setBrandPrimary,
     setBrandSecondary,
     setBrandLogo,
+    setBrandTemplate,
     setShowVoice,
     handleSlugChange,
     handleLogoFileChange,

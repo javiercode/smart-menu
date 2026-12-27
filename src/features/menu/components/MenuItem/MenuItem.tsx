@@ -49,12 +49,12 @@ export const MenuItem: React.FC<MenuItemProps> = ({ item, categoryLabel }) => {
           )}
         </Box>
       )}
-      <CardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
+      <CardContent className="menu-item-content" sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+        <Box className="menu-item-heading" sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
           <Typography variant="h6" component="h3" sx={{ fontWeight: 700 }}>
             {item.name}
           </Typography>
-          <Typography variant="h6" color="primary" sx={{ fontWeight: 800 }}>
+          <Typography variant="h6" color="primary" className="menu-item-price" sx={{ fontWeight: 800 }}>
             ${item.price.toFixed(2)}
           </Typography>
         </Box>
@@ -66,6 +66,7 @@ export const MenuItem: React.FC<MenuItemProps> = ({ item, categoryLabel }) => {
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 'auto' }}>
           <Chip 
             label={categoryLabel} 
+            className="menu-item-category"
             size="small" 
             variant="outlined" 
             color="secondary"

@@ -17,13 +17,14 @@ Puedes visualizar la versión de producción desplegada y totalmente interactiva
 * **Resolución Semanal al Vuelo:** El cliente interactúa con una cabecera de calendario familiar (pudiendo adelantar o atrasar días), pero el sistema resuelve asíncronamente qué día de la semana representa la fecha calendario seleccionada para consultar el menú cíclico del restaurante.
 * **Carga de Marca Blanca Activa:** Los colores del encabezado, botones, chips y acentos estéticos se adaptan dinámicamente en tiempo real al cargar las preferencias de color primario y secundario configuradas por el dueño del restaurante.
 * **Filtros por Categoría:** Chips deslizables e interactivos para segmentar la lista en Entradas, Platos Fuertes, Postres, Bebidas u Otros de forma instantánea.
-* **Caché Local Persistente (0ms Loads):** Configurado con la persistencia fuera de línea de Cloud Firestore a través de IndexedDB del navegador. Las configuraciones de marca y las imágenes Base64 se almacenan en caché local; tras la primera visita, las posteriores cargas del menú y de fotos toman **0 milisegundos**, reduciendo el consumo de transferencia a cero.
+* **Caché Local Persistente:** Cloud Firestore guarda en IndexedDB los datos del menú y de la marca, disponibles también sin conexión. Las imágenes se sirven desde Supabase Storage con caché HTTP de un año en el navegador.
 
 ### 🔑 Panel del Administrador (B2B Control Panel)
 * **Onboarding Demo en Un Solo Clic:** Un botón inteligente en la autenticación que pre-llena los datos de registro demo y asocia el primer código de invitación. En un solo clic, registra la cuenta en tu Firebase real o, si ya existía, cambia visualmente e inicia sesión automáticamente.
 * **Registro Protegido mediante Invitaciones:** Flujo seguro SaaS controlado por base de datos en la colección `authorization_codes` de Firestore. Solo permite registrarse si el usuario posee un código de acceso válido, vigente y no canjeado anteriormente.
 * **Gestión por Ciclo de Días:** Los dueños de restaurantes configuran sus menús cíclicos de Lunes a Domingo de manera fija en vez de programar calendarios complejos, ahorrando tiempo de gestión.
-* **Carga de Fotos en Base64 Local:** Un selector de archivos que comprime y convierte imágenes locales en cadenas Base64 seguras de menos de 800KB para almacenarlas directamente en Firestore, haciéndolo 100% independiente de almacenamiento externo y ideal para GitHub Pages.
+* **Carga de Fotos Optimizada:** Las imágenes locales (hasta 10 MB) se comprimen en el navegador y se suben a Supabase Storage; Firestore solo guarda la URL. Las imágenes Base64 antiguas siguen funcionando y se migran al volver a guardar. Si la subida de una imagen nueva falla, se muestra el error y no se guarda nada en Firestore.
+* **Plantillas del Menú:** Cuatro diseños (Clásica, Nocturna, Café y Trattoria) combinables con cualquier paleta de colores, con vista previa en vivo desde la pestaña de personalización.
 * **Generador de Código QR Automático:** Genera instantáneamente códigos QR dinámicos y escaneables vinculados a la URL y slug específicos de tu marca.
 * **Soporte y Conversión de WhatsApp:** Botones de ayuda pre-configurados para que comensales o dueños interesados inicien conversaciones comerciales por WhatsApp con el administrador de SmartMenu Pro de forma directa y fluida.
 
@@ -61,6 +62,21 @@ Crea un archivo `.env` en la raíz copiando el contenido de `.env.example` y rel
 ```bash
 cp .env.example .env
 ```
+
+#### Supabase Storage (imágenes)
+1. En **Authentication → Third-Party Auth**, registra tu proyecto de Firebase.
+2. Crea un bucket **público** llamado `smart-menu`, con límite de 2 MB y tipos `image/webp`, `image/jpeg` e `image/png`.
+3. Ejecuta esta política, reemplazando `<firebase-project-id>`. Cada restaurante solo puede subir a su propia carpeta:
+```sql
+create policy "smart_menu_insert_own" on storage.objects
+for insert to anon, authenticated
+with check (
+  bucket_id = 'smart-menu'
+  and (select auth.jwt()->>'iss') = 'https://securetoken.google.com/<firebase-project-id>'
+  and (storage.foldername(name))[1] = 'rest_' || (select auth.jwt()->>'sub')
+);
+```
+4. Define `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` en `.env` y en los secrets de GitHub Actions. Nunca uses claves `sb_secret_...` ni `service_role`.
 
 ### 3. Levantar Servidor de Desarrollo Local:
 ```bash

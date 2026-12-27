@@ -19,6 +19,8 @@ export interface DailyMenu {
   restaurantId: string;
 }
 
+export type MenuTemplateId = 'clasica' | 'nocturna' | 'cafe' | 'trattoria';
+
 export interface Restaurant {
   id: string;
   slug: string; // The unique B2C friendly URL slug
@@ -26,6 +28,7 @@ export interface Restaurant {
   logoUrl?: string;
   primaryColor?: string; // Theme styling (White-label)
   secondaryColor?: string;
+  template?: MenuTemplateId; // Public menu layout
   qrCodeUrl?: string;
   email: string;
   showVoiceAssistant?: boolean; // Controls whether to display the Voice Spotlight Card on public menu

@@ -11,6 +11,7 @@ import {
 import { db as fbDb } from '../core/firebase/config';
 import type { DailyMenu, Restaurant, DayOfWeek } from '../core/types';
 import { getLocalDateString, resolveSoldOutItems } from '../core/utils/dateUtils';
+import { ImageStorageService, type IImageStorageService } from './ImageStorageService';
 
 export interface IMenuService {
   getMenuByDay(restaurantId: string, day: DayOfWeek, targetDate?: string): Promise<DailyMenu | null>;
@@ -23,7 +24,13 @@ export interface IMenuService {
 // ---------------------------------------------------------
 // Concrete Firebase Firestore Implementation
 // ---------------------------------------------------------
-class FirebaseMenuService implements IMenuService {
+export class FirebaseMenuService implements IMenuService {
+  private readonly images: IImageStorageService;
+
+  constructor(images: IImageStorageService = ImageStorageService) {
+    this.images = images;
+  }
+
   private getMenuDocRef(restaurantId: string, day: DayOfWeek) {
     if (!fbDb) throw new Error('Firestore no está inicializado.');
     // Combined key: /menus/{restaurantId}_{day}
@@ -42,8 +49,14 @@ class FirebaseMenuService implements IMenuService {
 
   async saveMenu(restaurantId: string, menu: DailyMenu): Promise<void> {
     const docRef = this.getMenuDocRef(restaurantId, menu.day);
+    const items = await Promise.all(
+      menu.items.map(async (item) => ({
+        ...item,
+        imageUrl: await this.images.persistImage(item.imageUrl, restaurantId)
+      }))
+    );
     // Sanitize to remove undefined fields for Firestore compatibility
-    const sanitizedMenu = JSON.parse(JSON.stringify(menu));
+    const sanitizedMenu = JSON.parse(JSON.stringify({ ...menu, items }));
     await setDoc(docRef, sanitizedMenu);
   }
 
@@ -70,8 +83,9 @@ class FirebaseMenuService implements IMenuService {
   async saveRestaurant(restaurant: Restaurant): Promise<void> {
     if (!fbDb) throw new Error('Firestore no está inicializado.');
     const docRef = doc(fbDb, 'restaurants', restaurant.id);
+    const logoUrl = await this.images.persistImage(restaurant.logoUrl, restaurant.id);
     // Sanitize to remove undefined fields for Firestore compatibility
-    const sanitizedRestaurant = JSON.parse(JSON.stringify(restaurant));
+    const sanitizedRestaurant = JSON.parse(JSON.stringify({ ...restaurant, logoUrl }));
     await setDoc(docRef, sanitizedRestaurant);
   }
 }

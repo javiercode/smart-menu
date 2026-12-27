@@ -1,0 +1,132 @@
+/* The "clasica" template has no rules here: it is the base design. */
+
+.menu-section {
+  margin-bottom: 32px;
+}
+
+/* ---------- Nocturna ---------- */
+.menu-template--nocturna .menu-header {
+  border-radius: 0 0 0 48px;
+}
+
+.menu-template--nocturna .date-nav-paper,
+.menu-template--nocturna .empty-menu-paper {
+  background-color: #3a3a3a;
+}
+
+.menu-template--nocturna .date-nav-paper .MuiSvgIcon-root {
+  color: #fff;
+}
+
+.menu-template--nocturna .menu-section-items {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: #666 transparent;
+}
+
+.menu-template--nocturna .menu-section-items > * {
+  flex: 0 0 min(200px, 44%);
+  scroll-snap-align: start;
+}
+
+.menu-template--nocturna .menu-item-card {
+  background: #3d3d3d;
+}
+
+.menu-template--nocturna .menu-item-media {
+  height: 140px;
+}
+
+.menu-template--nocturna .menu-item-heading {
+  flex-direction: column;
+}
+
+.menu-template--nocturna .menu-item-price {
+  color: #fff;
+}
+
+/* ---------- Café ---------- */
+.menu-template--cafe .menu-header {
+  padding: 120px 16px 0;
+  margin-bottom: 40px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.menu-template--cafe .menu-header-content {
+  display: flow-root; /* Lets the logo overlap the cover */
+  padding-bottom: 8px;
+  border-radius: 20px 20px 0 0;
+  background: #fff;
+  color: #2b2b2b;
+}
+
+.menu-template--cafe .menu-header-logo {
+  margin-top: -44px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.menu-template--cafe .menu-section-items > * + * {
+  border-top: 1px solid #ececec;
+}
+
+.menu-template--cafe .menu-item-card {
+  flex-direction: row-reverse;
+  align-items: center;
+  border-radius: 0 !important;
+  box-shadow: none;
+}
+
+.menu-template--cafe .menu-item-media-container {
+  flex: 0 0 96px;
+  border-radius: 12px;
+}
+
+.menu-template--cafe .menu-item-media {
+  height: 96px;
+}
+
+.menu-template--cafe .sold-out-stamp {
+  padding: 2px 6px;
+  border-width: 2px;
+  font-size: 0.7rem;
+  letter-spacing: 0;
+}
+
+.menu-template--cafe .menu-item-content {
+  padding: 16px 16px 16px 0;
+}
+
+.menu-template--cafe .menu-item-content:first-child {
+  padding-right: 0; /* Dish without photo */
+}
+
+/* ---------- Trattoria ---------- */
+.menu-template--trattoria .menu-header {
+  border-radius: 0;
+}
+
+.menu-template--trattoria .menu-section-title {
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--menu-primary);
+}
+
+.menu-template--trattoria .menu-section-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 20px;
+}
+
+/* ---------- Grouped templates: the section title already names the category ---------- */
+.menu-section .menu-item-category {
+  display: none;
+}
+
+.menu-section .menu-item-content .MuiTypography-body2 {
+  line-break: auto;
+  overflow-wrap: anywhere;
+}

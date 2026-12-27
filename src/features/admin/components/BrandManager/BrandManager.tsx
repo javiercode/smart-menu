@@ -98,18 +98,7 @@ export const BrandManager: React.FC<BrandManagerProps> = (props) => {
               </Box>
             </Box>
 
-            <Box sx={{ mt: 1 }}>
-              <FormControlLabel
-                control={
-                  <Checkbox 
-                    checked={showVoice} 
-                    onChange={(e) => setShowVoice(e.target.checked)} 
-                    color="primary"
-                  />
-                }
-                label="Activar sección 'SmartMenu Voice Assistant' en menú público"
-              />
-            </Box>
+            
           </Stack>
         </Grid>
 
