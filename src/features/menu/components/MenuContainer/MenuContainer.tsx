@@ -8,16 +8,12 @@ import {
   Chip, 
   CircularProgress, 
   Alert, 
-  Button, 
-  Divider,
-  Grid
+  Button
 } from '@mui/material';
 import { 
   ChevronLeft, 
   ChevronRight, 
   CalendarToday, 
-  Mic, 
-  QrCodeScanner, 
   RestaurantMenu 
 } from '@mui/icons-material';
 import { useMenu } from './useMenu';

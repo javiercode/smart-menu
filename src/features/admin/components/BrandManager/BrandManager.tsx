@@ -6,8 +6,6 @@ import {
   Stack, 
   TextField, 
   Box, 
-  FormControlLabel, 
-  Checkbox, 
   Chip, 
   Button, 
   CircularProgress 
@@ -25,12 +23,10 @@ export const BrandManager: React.FC<BrandManagerProps> = (props) => {
     brandSlug,
     brandPrimary,
     brandSecondary,
-    showVoice,
     loading,
     setBrandName,
     setBrandPrimary,
     setBrandSecondary,
-    setShowVoice,
     handleSlugChange,
     handleSave,
   } = useBrandManager(props);
